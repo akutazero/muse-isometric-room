@@ -26,3 +26,5 @@ WebGL 2 に対応したブラウザで `index.html` を開くと、Museの部屋
 - `npm run check` … 公開せずに設定を確認します。
 - `npm run deploy` … 公開します。初回は `npx wrangler login` でログインしてください。
 
+GitHub の `main` に変更が入ったときに自動で公開したい場合は、Cloudflare のダッシュボードで Worker `muse-room` をこのリポジトリに接続します（[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)）。Worker名は `wrangler.jsonc` の `name` と一致させてください。本番ブランチは `main`、ビルドコマンドは `npm run prepare-site`、デプロイコマンドは `npx wrangler deploy`、プレビューはオフにします。このPRを `main` に取り込んだあとで接続してください。
+
