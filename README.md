@@ -18,7 +18,7 @@ WebGL 2 に対応したブラウザで `index.html` を開くと、Museの部屋
 
 ## Cloudflare への公開
 
-[Cloudflare Workers の静的アセット](https://developers.cloudflare.com/workers/static-assets/)で `index.html` と `turntable.html` だけを配信し、カスタムドメイン `room.akutazero.com` に接続します。`workers.dev` のURLは使いません。
+[Cloudflare Workers の静的アセット](https://developers.cloudflare.com/workers/static-assets/)で `index.html`、`turntable.html`、ファビコンを配信し、カスタムドメイン `room.akutazero.com` に接続します。`workers.dev` のURLは使いません。公開前に `npm run prepare-site` がこれらのファイルを `site/` へ集めます。
 
 初回のみ、リポジトリの一番上のフォルダで `npm install` を実行します。
 
