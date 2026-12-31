@@ -15,3 +15,16 @@ WebGL 2 に対応したブラウザで `index.html` を開くと、Museの部屋
 ## 資料
 
 - [時間帯と行動の選択、再生バー、キーボードとタッチ操作](docs/usage.md)
+
+## Cloudflare への公開
+
+[Cloudflare Workers の静的アセット](https://developers.cloudflare.com/workers/static-assets/)で `index.html` と `turntable.html` だけを配信し、カスタムドメイン `room.akutazero.com` に接続します。`workers.dev` のURLは使いません。
+
+初回のみ、リポジトリの一番上のフォルダで `npm install` を実行します。
+
+- `npm run dev` … 手元で確認します。
+- `npm run check` … 公開せずに設定を確認します。
+- `npm run deploy` … 公開します。初回は `npx wrangler login` でログインしてください。
+
+GitHub の `main` に変更が入ったときに自動で公開したい場合は、Cloudflare のダッシュボードで Worker `muse-room` をこのリポジトリに接続します（[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)）。Worker名は `wrangler.jsonc` の `name` と一致させてください。本番ブランチは `main`、ビルドコマンドは `npm run prepare-site`、デプロイコマンドは `npx wrangler deploy`、プレビューはオフにします。このPRを `main` に取り込んだあとで接続してください。
+
