@@ -18,5 +18,8 @@
   "observability": {
     "enabled": true,
     "traces": { "enabled": true }
-  }
+  },
+  // npx wrangler preview requires this block. Assets stay at the top level,
+  // and prepare-site copies the room pages and icon files into ./site.
+  "previews": {}
 }
