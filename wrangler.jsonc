@@ -12,11 +12,14 @@
   "routes": [
     { "pattern": "room.akutazero.com", "custom_domain": true }
   ],
-  // Serve the room only on the custom domain.
+  // Serve production only on the custom domain. Preview URLs stay on workers.dev.
   "workers_dev": false,
-  "preview_urls": false,
+  "preview_urls": true,
   "observability": {
     "enabled": true,
     "traces": { "enabled": true }
-  }
+  },
+  // npx wrangler preview requires this block. Assets stay at the top level,
+  // and prepare-site copies the room pages and icon files into ./site.
+  "previews": {}
 }
