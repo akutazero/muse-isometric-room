@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "muse-room",
+  "account_id": "4f7b29693bbd568f0a300cf0e87709d7",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./site"
+  },
+  "routes": [
+    { "pattern": "room.akutazero.com", "custom_domain": true }
+  ],
+  // Serve the room only on the custom domain.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+}

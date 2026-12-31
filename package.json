@@ -1,0 +1,13 @@
+{
+  "name": "muse-room",
+  "private": true,
+  "scripts": {
+    "prepare-site": "node scripts/prepare-site.mjs",
+    "dev": "npm run prepare-site && wrangler dev",
+    "check": "npm run prepare-site && wrangler deploy --dry-run",
+    "deploy": "npm run prepare-site && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

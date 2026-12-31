@@ -4,3 +4,9 @@
 /docs/character.md
 /docs/development.md
 /docs/comparisons/
+
+# 公開用の複製と依存関係。
+/site/
+/node_modules/
+/.wrangler/
+
