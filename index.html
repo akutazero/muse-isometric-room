@@ -9066,50 +9066,17 @@ const eyeLight = `
      vec2 loc=vec2(abs(p.x)-.159,p.y+.107+.002*(abs(p.x)-.156)/.064);
      loc-=gazeOffset.xy*vec2(sign(p.x),1.);
      loc.x+=gazeOffset.z;
-     // Reflect both eyes into one local coordinate system. The signed
-     // camera angle tells us which eye is nearer to the viewer.
-     float nearSide=sideView*sign(p.x);
-     float yaw=abs(sideView);
-     float nearEye=smoothstep(.08,.52,nearSide);
-     float turn=smoothstep(.18,.69,yaw);
-     float nearTurn=turn*nearEye,farTurn=turn*(1.-nearEye);
-     float profile=smoothstep(.45,.95,nearSide);
-     float lateral=smoothstep(.24,.76,yaw);
-     float frontal=1.-smoothstep(.18,.72,yaw);
-     float rimView=smoothstep(.77,.99,nearSide);
-     float oblique=smoothstep(.14,.59,yaw);
-     float shallow=oblique*(1.-lateral)*nearEye;
-     float opposite=oblique*(1.-lateral)*(1.-nearEye);
-     // Counter the curvature of the orbital rim at grazing incidence.
-     float glance=smoothstep(.19,.66,yaw)*(1.-smoothstep(.78,1.,yaw));
-     loc.x-=(.008+.002*glance-.004*lateral)*nearTurn-(.003+.006*glance)*farTurn;
-     loc.x+=profile*(-.003+.032*loc.y)-.003*rimView;
-     loc.y+=.005*glance*nearEye-.001*shallow;
-     float radius=.061+.005*shallow+.076*opposite-(.009-.019*glance+.016*lateral)*nearTurn
-       -.0006*farTurn-(.007*turn+.002*oblique)*(1.-lateral)-.007*profile-.003*rimView;
-     // As the eye turns, the curved cornea carries the limbus out
-     // towards the temple. Keep it rounded under the outer lid.
-     float wrapEye=smoothstep(.52,.685,nearSide);
-     float sideLight=smoothstep(.4,.67,-sideView);
-     radius+=.0004*wrapEye+.0106*rimView-.009*smoothstep(.956,.999,nearSide);
-     loc.x-=.006*wrapEye-.0065*rimView;
-     vec2 uv=loc/vec2(radius,.058+.002*nearTurn+.0025*glance+.012*shallow+.0058*opposite);
-     uv.x-=.148*shallow-.812*opposite;
-     uv.x+=uv.y*(nearTurn*(-.058+.18*glance)+.078*shallow);
-     uv.y+=(.11-.124*glance)*nearTurn*uv.x;
-     uv.x-=(.078-.037*rimView)*oblique*nearEye*smoothstep(.18,.85,-uv.x);
-     uv/=1.+frontal*vec2(.022,.003);
-     uv.x-=frontal*.055;
-     float rounded=(frontal+.07*nearTurn)*smoothstep(.08,.78,-uv.y);
+     // Keep the iris and pupil in face coordinates. Only the character's
+     // gaze moves them. The curved mesh supplies the foreshortening.
+     vec2 uv=loc/vec2(.061,.058);
+     uv/=vec2(1.022,1.003);
+     uv.x-=.055;
+     float rounded=smoothstep(.08,.78,-uv.y);
      uv.x+=.055*rounded*smoothstep(.27,.88,-uv.x);
-     uv.x-=.064*uv.y*frontal*(1.-1.83*shallow);
-     uv.y+=(.123*uv.x-.02)*frontal*(1.-1.74*shallow)*smoothstep(.17,.9,-uv.y);
-     uv.y-=.03*opposite;
+     uv.x-=.064*uv.y;
+     uv.y+=(.123*uv.x-.02)*smoothstep(.17,.9,-uv.y);
      float r=length(uv)-.087*rounded*uv.x*uv.x;
      r+=.059*rounded*pow(max(0.,-uv.y),3.);
-     r+=.365*shallow*smoothstep(.23,.99,-uv.y)*uv.x*uv.x;
-     float lowerArc=smoothstep(.28,.91,-uv.y);
-     r+=opposite*lowerArc*(.08+.42*uv.x*uv.x);
      vec3 brown=mix(vec3(.04,.005,.002),vec3(.302,.1,.062),smoothstep(.0,.864,-uv.y));
      // Fine iris fibres above the amber band and a dark limbal ring.
      float ray=atan(uv.y,uv.x);
@@ -9119,9 +9086,23 @@ const eyeLight = `
      brown+=vec3(.029,.007,.002)*exp(-52.*(r-.77)*(r-.77))*smoothstep(.17,.78,-uv.y);
      // A round pupil leaves a narrow amber crescent below it. Keep the
      // iris aperture independent of the moving outline of the eyelids.
-     float pupil=length((uv-vec2(-.054*frontal,.114))*vec2(.969-.12*smoothstep(.33,.76,sideView*sign(p.x)),1.));
+     float pupil=length((uv-vec2(-.054,.114))*vec2(.969,1.));
      float feather=clamp(.168+.44*fwidth(pupil),.17,.26);
-     brown=mix(vec3(.007,.0006,.0006),brown,smoothstep(.58+.022*shallow-.082*opposite-feather,.58+.022*shallow-.082*opposite+feather,pupil));
+     brown=mix(vec3(.007,.0006,.0006),brown,smoothstep(.58-feather,.58+feather,pupil));
+
+     // View angle affects lid shading and reflections only.
+     float nearSide=sideView*sign(p.x);
+     float yaw=abs(sideView);
+     float nearEye=smoothstep(.08,.52,nearSide);
+     float profile=smoothstep(.45,.95,nearSide);
+     float lateral=smoothstep(.24,.76,yaw);
+     float rimView=smoothstep(.77,.99,nearSide);
+     float oblique=smoothstep(.14,.59,yaw);
+     float shallow=oblique*(1.-lateral)*nearEye;
+     float opposite=oblique*(1.-lateral)*(1.-nearEye);
+     float glance=smoothstep(.19,.66,yaw)*(1.-smoothstep(.78,1.,yaw));
+     float wrapEye=smoothstep(.52,.685,nearSide);
+     float sideLight=smoothstep(.4,.67,-sideView);
      brown*=1.-.79*opposite*smoothstep(.63,.87,r);
      vec3 ivory=mix(vec3(.502,.332,.259),vec3(.926,.729,.647),smoothstep(.0,.5,1.-q.y));
      // Let the curved inner limbus disappear behind the nasal corner.
@@ -9146,26 +9127,15 @@ const eyeLight = `
      float lid=smoothstep(.39,.938,q.y);
      float shade=pow(1.-clamp(abs(dot(N,eye)),0.,1.),2.);
      c*=1.-vec3(.48,.59,.64)*(1.-2.4*opposite)*shade*(.56+.44*lid);
-     // Both corneas reflect the same window in world space.
-     float fromLeft=smoothstep(.14,.59,sideView);
+     // Let the small catchlight drift gently in the same direction on both eyes.
      vec2 cornea=vec2(loc.x*sign(p.x),loc.y)+.31*gazeOffset.xy;
-     vec2 glint=(cornea+vec2(-.014,-.016)+vec2(sideView*.002,.003)*profile)/vec2(.0064+.0029*profile,.0091);
-     glint.y-=.38*nearTurn;
-     glint.x-=(.19+1.19*glance)*nearTurn*sign(p.x);
-     glint.x+=(.55*nearTurn-.82*shallow)*glint.y-(5.12*shallow-12.8*opposite)*sign(p.x);
-     glint.y+=.68*shallow-1.32*opposite;
-     glint/=1.-.035*shallow+.34*nearTurn*(1.-fromLeft)-.23*rimView-.18*fromLeft;
-     glint.x*=1.-.38*opposite;
-     glint.y*=1.-.23*opposite;
-     float spec=(1.-.39*fromLeft+.51*shallow+.65*opposite)*(1.-smoothstep(.32,1.43,length(glint)));
-     // Broad reflected window above the crisp point light.
-     vec2 reflection=(uv-vec2(.02,.38))/vec2(.74,.24);
-     c+=vec3(.20,.17,.143)*nearTurn*lateral*(1.-fromLeft)*(1.-rimView)*exp(-dot(reflection,reflection))*(1.-smoothstep(.56,.98,r));
-     vec2 windowSpot=(cornea-vec2(.042,.009)-shallow*vec2(.019,.033)-wrapEye*vec2(.001,.014))/vec2(.0065,.0082);
+     vec2 glint=(cornea-vec2(.014+.003*sideView,.016))/vec2(.0064,.0091);
+     float spec=(1.-.22*profile)*(1.-smoothstep(.32,1.43,length(glint)));
+     vec2 windowSpot=(cornea-vec2(.042,.009))/vec2(.0065,.0082);
      windowSpot.x+=.6*windowSpot.y;
      float catchlight=exp(-dot(windowSpot,windowSpot));
      vec2 fleck=(cornea-vec2(-.002,.023))/vec2(.0031,.0044);
-     c+=vec3(.97,.90,.84)*(spec+.013*(1.-profile)*exp(-dot(fleck,fleck))+.012*exp(-.21*dot(glint,glint))+(.16+.59*shallow+.5*wrapEye)*catchlight*smoothstep(-.2,.21,p.x))
+     c+=vec3(.97,.90,.84)*(spec+.013*(1.-profile)*exp(-dot(fleck,fleck))+.012*exp(-.21*dot(glint,glint))+.16*catchlight*smoothstep(-.2,.21,p.x))
       *smoothstep(.02,.2,1.-q.y)*(1.-.65*mimic.w);
      // The soft lower lid meets the cheek without a dark outline.
      float waterline=mix(.44,.56,profile)*(1.-.35*opposite)*(1.-smoothstep(.0,.228+.01*profile,q.y));
